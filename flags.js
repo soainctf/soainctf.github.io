@@ -5,7 +5,7 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = '2026-12-06T13:58:45-05:00';  // shown as 'Map updated ... ET'
+window.MAP_UPDATED = '2026-12-06T14:59:01-05:00';  // shown as 'Map updated ... ET'
 window.AUTO_REFRESH_MINUTES = 15;
 
 window.FLAGS = [
@@ -63,6 +63,25 @@ window.FLAGS = [
         "lng": -85.47135,
         "time": "2026-12-06T13:45:45-05:00",
         "place": "In transit (Huntington)"
+      },
+      {
+        "lat": 41.083921,
+        "lng": -85.627851,
+        "time": "2026-12-06T14:52:01-05:00",
+        "place": "AMVETS Post 2919, South Whitley"
+      }
+    ]
+  },
+  {
+    "squadron": "Dept",
+    "city": "Rockville",
+    "color": "#7b1fa2",
+    "points": [
+      {
+        "lat": 39.85281,
+        "lng": -86.27392,
+        "time": "2026-12-06T14:55:01-05:00",
+        "place": "In transit (Indianapolis)"
       }
     ]
   }
