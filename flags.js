@@ -5,7 +5,7 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = '2026-12-06T14:59:01-05:00';  // shown as 'Map updated ... ET'
+window.MAP_UPDATED = '2026-12-06T16:00:00-05:00';  // shown as 'Map updated ... ET'
 window.AUTO_REFRESH_MINUTES = 15;
 
 window.FLAGS = [
@@ -81,6 +81,12 @@ window.FLAGS = [
         "lat": 39.85281,
         "lng": -86.27392,
         "time": "2026-12-06T14:55:01-05:00",
+        "place": "In transit (Indianapolis)"
+      },
+      {
+        "lat": 39.78549,
+        "lng": -86.03244,
+        "time": "2026-12-06T15:56:45-05:00",
         "place": "In transit (Indianapolis)"
       }
     ]
