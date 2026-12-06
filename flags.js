@@ -1,6 +1,6 @@
 /**
  * Sons of AMVETS Department of Indiana - Capture the Flag Tracker
- * GENERATED hourly by ~/ctf-checkin/ctf_update.py - hand edits are overwritten.
+ * GENERATED hourly — hand edits are overwritten.
  * Post-level and street/town-level only. Never homes or house numbers.
  */
 
