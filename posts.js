@@ -96,6 +96,16 @@ window.POSTS = [
     "needs_confirm": false
   },
   {
+    "post": "27",
+    "name": "AMVETS Post 27",
+    "town": "Russiaville",
+    "address": "650 N West St, Russiaville, IN, 46979",
+    "lat": 40.425198,
+    "lng": -86.2753,
+    "has_sons": false,
+    "needs_confirm": false
+  },
+  {
     "post": "33",
     "name": "AMVETS Post 33",
     "town": "Fort Wayne",
@@ -183,7 +193,7 @@ window.POSTS = [
     "lat": 39.200031,
     "lng": -85.861142,
     "has_sons": false,
-    "needs_confirm": true
+    "needs_confirm": false
   },
   {
     "post": "2000",
