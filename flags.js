@@ -18,7 +18,7 @@ window.FLAGS = [
         "lat": 40.19557,
         "lng": -85.33636,
         "time": "2026-12-05T19:22:58-05:00",
-        "place": "In transit"
+        "place": "In transit (Muncie)"
       }
     ]
   },
@@ -31,13 +31,13 @@ window.FLAGS = [
         "lat": 39.92687,
         "lng": -86.06793,
         "time": "2026-12-05T13:58:39-05:00",
-        "place": "In transit"
+        "place": "In transit (Indianapolis)"
       },
       {
         "lat": 40.19557,
         "lng": -85.33636,
         "time": "2026-12-05T19:22:58-05:00",
-        "place": "In transit"
+        "place": "In transit (Muncie)"
       }
     ]
   },
@@ -50,7 +50,7 @@ window.FLAGS = [
         "lat": 39.92687,
         "lng": -86.06793,
         "time": "2026-12-05T13:58:39-05:00",
-        "place": "In transit"
+        "place": "In transit (Indianapolis)"
       },
       {
         "lat": 39.256791,

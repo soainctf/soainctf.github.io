@@ -245,7 +245,7 @@
       padding: 0.65rem 0.75rem 0.7rem;
       min-width: 200px;
       max-width: 100%;
-      max-height: min(50vh, 320px);
+      max-height: min(70vh, 560px);
       overflow: auto;
     }
     @media (min-width: 641px) {
@@ -424,7 +424,8 @@
         box-shadow: none;
         border: none;
         padding: 0;
-        max-height: none;
+        max-height: 28vh;
+        overflow: auto;
         background: transparent;
       }
       .legend h2 { font-size: 0.68rem; }
@@ -496,6 +497,36 @@
           hour: 'numeric', minute: '2-digit', timeZone: TZ
         }).format(d);
         return date + ', ' + time + ' ET';
+      }
+
+      function mapUpdatedStamp(iso) {
+        if (!iso) return 'Map updated \u2014 \u00b7 flags checked hourly';
+        return 'Map updated ' + formatShort(iso) + ' ET \u00b7 flags checked hourly';
+      }
+
+      // Public place wording. Never "at In transit" / "left In transit".
+      function placePhrase(place) {
+        var p = (place || '').replace(/^AMVETS\s+/, '').trim();
+        if (!p) return '';
+        var m = /^In transit(?:\s*\((.+)\))?$/i.exec(p);
+        if (m) return m[1] ? ('in transit near ' + m[1].trim()) : 'in transit';
+        return p;
+      }
+
+      function pointChipHtml(flag, p, kind) {
+        var name = 'Sqn ' + flag.squadron;
+        var when = formatShort(p.time);
+        var where = placePhrase(p.place);
+        if (kind === 'start') {
+          var startBody = where
+            ? (name + ' start \u00b7 ' + where + ' \u00b7 ' + when)
+            : (name + ' start \u00b7 ' + when);
+          return '<span class="tag start">START</span>' + startBody;
+        }
+        var nowBody = where
+          ? (name + ' \u00b7 ' + where + ' \u00b7 ' + when)
+          : (name + ' \u00b7 ' + when);
+        return '<span class="tag end"><span class="check"></span>NOW</span>' + nowBody;
       }
 
       function latestPoint(flags) {
@@ -603,6 +634,7 @@
 
       function layoutLabels(map) {
         var size = map.getSize();
+        var narrow = size.x < 640;
         var obstacles = uiObstacles(map);
         var segs = [];
         labelItems.forEach(function (it) {
@@ -635,6 +667,10 @@
           if (c.x < 0 || c.y < 0 || c.x > size.x || c.y > size.y) {   // point is off-screen
             it.el.style.display = 'none'; it.leader.style.display = 'none'; it.shown = false; return;
           }
+          // Phones: show NOW only. START stays in the tap popup so ~20 flags stay readable.
+          if (narrow && it.kind === 'start') {
+            it.el.style.display = 'none'; it.leader.style.display = 'none'; it.shown = false; return;
+          }
           for (var g = 0; g < GAPS.length && !best; g++) {
             for (var d = 0; d < DIRS.length; d++) {
               var ux = DIRS[d][0], uy = DIRS[d][1];
@@ -656,7 +692,7 @@
               if (!fallback || hits < fallback.hits) fallback = cand;
             }
           }
-          if (!best && it.alwaysShow) best = fallback;  // START/END always shown
+          if (!best && it.alwaysShow) best = fallback;  // NOW stays visible; START hides when crowded
           if (!best) {                                  // low-priority time label: hide at this zoom
             it.el.style.display = 'none'; it.leader.style.display = 'none'; it.shown = false; return;
           }
@@ -688,12 +724,13 @@
 
       function popupHtml(flag, point, role) {
         var roleHtml = role
-          ? '<span class="role ' + role + '">' + role + '</span>'
+          ? '<span class="role ' + role + '">' + (role === 'start' ? 'start' : 'now') + '</span>'
           : '';
+        var where = placePhrase(point.place) || '';
         return '<div class="popup-card">' +
           '<strong>Sqn ' + flag.squadron + '</strong> — ' + (flag.city || '') + roleHtml +
           '<p class="when">' + formatLong(point.time) + '</p>' +
-          '<p class="where">' + (point.place || '') + '</p>' +
+          (where ? '<p class="where">' + where + '</p>' : '') +
           '</div>';
       }
 
@@ -705,11 +742,11 @@
       var latest = latestPoint(flags);
       var updatedEl = document.getElementById('last-updated');
       if (window.MAP_UPDATED) {
-        updatedEl.textContent = 'Map updated ' + formatShort(window.MAP_UPDATED) + ' ET';
+        updatedEl.textContent = mapUpdatedStamp(window.MAP_UPDATED);
       } else if (latest) {
-        updatedEl.textContent = 'Map updated ' + formatShort(latest.point.time) + ' ET';
+        updatedEl.textContent = mapUpdatedStamp(latest.point.time);
       } else {
-        updatedEl.textContent = 'Map updated —';
+        updatedEl.textContent = mapUpdatedStamp('');
       }
 
       var map = L.map('map', {
@@ -831,24 +868,24 @@
           }).addTo(map);
           marker.bindPopup(popupHtml(flag, p, role));
 
-          // Dec 5 2026: permanent labels only on START ("Left ...") and END ("Now at ...");
-          // breadcrumbs show their time in the tap/hover popup only.
+          // Permanent chips only on START and NOW; mid-trip breadcrumbs are tap-only.
+          // Wording: "Sqn 12 · in transit near Muncie · Dec 5, 7:22 PM" / "Sqn 61 start · …".
+          // Never "at In transit" or "left In transit". START chips hide when crowded
+          // (and always on phones) — the start point stays in the marker popup.
           if (!role && pts.length > 1) return;
-          var html;
-          var short = function (pl) { return (pl || '').replace(/^AMVETS /, ''); };
-          if (pts.length === 1) html = '<span class="tag end"><span class="check"></span>NOW</span>' + label + ' at ' + short(p.place) + ' · ' + formatShort(p.time);
-          else if (isStart) html = '<span class="tag start">START</span>' + label + ' left ' + short(p.place) + ' · ' + formatShort(p.time);
-          else html = '<span class="tag end"><span class="check"></span>NOW</span>' + label + ' at ' + short(p.place) + ' · ' + formatShort(p.time);
+          var kind = (isStart && pts.length > 1) ? 'start' : 'end';
+          var html = pointChipHtml(flag, p, kind);
           var el = L.DomUtil.create('div', 'ctf-label', map.getPane('ctflabels'));
           el.innerHTML = html;
-          el.title = (p.place || '');
+          el.title = placePhrase(p.place) || (label + ' — ' + formatShort(p.time));
           L.DomEvent.on(el, 'click', function (e) { L.DomEvent.stop(e); marker.openPopup(); });
           var leader = L.DomUtil.create('div', 'ctf-leader', map.getPane('ctflabels'));
           labelItems.push({
             el: el, leader: leader, latlng: L.latLng(p.lat, p.lng), marker: marker,
             r: role ? 8 : 6,
-            priority: isEnd ? 0 : (isStart ? 1 : 10 + (pts.length - idx)),  // newest time labels win ties
-            alwaysShow: !!role
+            kind: kind,
+            priority: kind === 'end' ? 0 : 1,
+            alwaysShow: kind === 'end'
           });
         });
 
@@ -858,13 +895,13 @@
           '<div class="legend-swatch" style="background:' + color + '"></div>' +
           '<div><div class="legend-title">' + label + (flag.city ? ' — ' + flag.city : '') + '</div>' +
           '<div class="legend-meta">Last seen: ' + formatShort(last.time) + '</div>' +
-          '<div class="legend-meta">' + (last.place || '') + '</div></div>';
+          '<div class="legend-meta">' + (placePhrase(last.place) || '') + '</div></div>';
       });
 
       if (window.MAP_UPDATED) {
         var stamp = L.DomUtil.create('div', 'legend-meta', legendRoot);
         stamp.style.marginTop = '6px';
-        stamp.textContent = 'Map updated ' + formatShort(window.MAP_UPDATED) + ' ET';
+        stamp.textContent = mapUpdatedStamp(window.MAP_UPDATED);
       }
 
       if (posts.length) {
@@ -920,8 +957,8 @@
   </script>
   <script>
     // ------------------------------------------------------------------
-    // OPTIONAL AUTO-REFRESH (off unless turned on)
-    // Turn on by setting window.AUTO_REFRESH_MINUTES in flags.js (e.g. 5),
+    // OPTIONAL AUTO-REFRESH (silent page reload; not advertised in the header)
+    // Turn on by setting window.AUTO_REFRESH_MINUTES in flags.js (e.g. 15),
     // or for a quick test add ?refresh=2 to the page address.
     // Only runs when the page is served over http(s), e.g. GitHub Pages.
     // From disk (file://) it does nothing, so the offline copy is unchanged.
@@ -941,8 +978,7 @@
       var current = snapshot();
       var busy = false;
 
-      var note = document.getElementById('last-updated');
-      if (note) note.textContent += ' \u00b7 refreshes every ' + mins + ' min';
+      // Keep the silent reload. Do not advertise its interval — data is checked hourly.
 
       function check() {
         if (busy || document.hidden) return;
