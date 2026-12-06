@@ -5,8 +5,13 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = '2026-12-06T16:34:36-05:00';  // last position change
-window.MAP_CHECKED = '2026-12-06T17:00:43-05:00';  // last check-in (heartbeat)
+window.MAP_UPDATED = "2026-12-06T17:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-06T17:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-06T17:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Department flag moved to In transit (Fishers)";
+window.MAP_CHANGE_SUMMARY = [
+  "Department flag moved from In transit (Indianapolis) to In transit (Fishers), about 11 miles"
+];
 window.AUTO_REFRESH_MINUTES = 15;
 
 window.FLAGS = [
