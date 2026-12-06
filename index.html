@@ -96,7 +96,29 @@
       margin: 0;
       font-size: 0.75rem;
       color: var(--gold-soft);
-      white-space: nowrap;
+      white-space: pre-line;
+      line-height: 1.35;
+      text-align: right;
+      max-width: 18rem;
+    }
+    .legend-stamp {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #e2e6ee;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+    .legend-stamp .when { font-weight: 700; color: var(--navy); }
+    .legend-summary {
+      margin: 3px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .legend-summary li {
+      margin: 0 0 2px;
+      padding-left: 0.75em;
+      text-indent: -0.75em;
     }
     .header .tagline {
       margin: 0.4rem 0 0;
@@ -481,7 +503,7 @@
       .header .brand { font-size: 1.12rem; letter-spacing: 0.05em; }
       .header .sub { font-size: 0.7rem; margin-top: 0.08rem; }
       .header .tagline { font-size: 0.72rem; margin-top: 0.28rem; }
-      .header .updated { font-size: 0.68rem; width: 100%; }
+      .header .updated { font-size: 0.68rem; width: 100%; max-width: none; text-align: left; }
       .header-key { gap: 0.25rem 0.65rem; margin-top: 0.32rem; }
       .header-key li { font-size: 0.62rem; }
       .legend {
@@ -570,11 +592,52 @@
         return 'Map updated ' + formatShort(iso) + ' ET \u00b7 flags checked hourly';
       }
 
+      function formatHourStamp(iso) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        var time = new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric', minute: '2-digit', timeZone: TZ
+        }).format(d);
+        var md = new Intl.DateTimeFormat('en-US', {
+          month: 'short', day: 'numeric', timeZone: TZ
+        }).format(d);
+        return time + ' ET, ' + md;
+      }
+
+      function mapStatusLines() {
+        var checkedIso = window.MAP_CHECKED || window.MAP_UPDATED || '';
+        var changedIso = window.MAP_CHANGED || '';
+        if (!changedIso && window.MAP_CHANGE_REASON && window.MAP_UPDATED) {
+          changedIso = window.MAP_UPDATED;
+        }
+        var reason = (window.MAP_CHANGE_REASON || '').trim();
+        var lines = [];
+        lines.push(checkedIso ? ('Checked ' + formatHourStamp(checkedIso)) : 'Checked \u2014');
+        if (reason) {
+          lines.push('Last change ' + (changedIso ? formatHourStamp(changedIso) + ': ' : '') + reason);
+        } else if (changedIso) {
+          lines.push('Last change ' + formatHourStamp(changedIso));
+        } else if (window.MAP_UPDATED && window.MAP_CHECKED && window.MAP_UPDATED !== window.MAP_CHECKED) {
+          lines.push('Last change ' + formatHourStamp(window.MAP_UPDATED));
+        } else if (checkedIso) {
+          lines.push('No flag has moved since ' + formatHourStamp(checkedIso));
+        } else {
+          lines.push('No flag has moved yet');
+        }
+        return lines;
+      }
+
+      function changeSummaryLines() {
+        var s = window.MAP_CHANGE_SUMMARY;
+        if (Array.isArray(s)) {
+          return s.map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+        }
+        if (typeof s === 'string' && s.trim()) return [s.trim()];
+        return [];
+      }
+
       function mapCheckedStamp() {
-        var checkedIso = window.MAP_CHECKED || window.MAP_UPDATED;
-        var checked = checkedIso ? formatShort(checkedIso) + ' ET' : '—';
-        var moved = window.MAP_UPDATED ? formatShort(window.MAP_UPDATED) + ' ET' : '—';
-        return 'Last checked ' + checked + ' \u00b7 last move ' + moved;
+        return mapStatusLines().join('\n');
       }
 
       function minutesAgo(iso) {
@@ -1088,9 +1151,15 @@
           '</div></div>';
       });
 
-      var stamp = L.DomUtil.create('div', 'legend-meta', legendRoot);
-      stamp.style.marginTop = '6px';
-      stamp.textContent = mapCheckedStamp();
+      var stamp = L.DomUtil.create('div', 'legend-stamp', legendRoot);
+      mapStatusLines().forEach(function (line, i) {
+        var d = L.DomUtil.create('div', i === 0 ? 'when' : '', stamp);
+        d.textContent = line;
+      });
+      changeSummaryLines().forEach(function (line) {
+        var d = L.DomUtil.create('div', '', stamp);
+        d.textContent = line;
+      });
 
       var ex = L.DomUtil.create('div', 'legend-example', legendRoot);
       ex.innerHTML = 'Label style (example, not a live flag): ' +
@@ -1171,7 +1240,7 @@
       mins = Math.max(mins, 1);
 
       function snapshot() {
-        return JSON.stringify([window.FLAGS || [], !!window.SHOW_SAMPLE_BANNER, window.MAP_CHECKED || '']);
+        return JSON.stringify([window.FLAGS || [], !!window.SHOW_SAMPLE_BANNER, window.MAP_CHECKED || '', window.MAP_CHANGED || '', window.MAP_CHANGE_REASON || '', window.MAP_CHANGE_SUMMARY || []]);
       }
       var current = snapshot();
       var busy = false;
@@ -1181,11 +1250,11 @@
       function check() {
         if (busy || document.hidden) return;
         busy = true;
-        var keepFlags = window.FLAGS, keepBanner = window.SHOW_SAMPLE_BANNER, keepMins = window.AUTO_REFRESH_MINUTES;
+        var keepFlags = window.FLAGS, keepBanner = window.SHOW_SAMPLE_BANNER, keepMins = window.AUTO_REFRESH_MINUTES, keepChecked = window.MAP_CHECKED, keepUpdated = window.MAP_UPDATED, keepChanged = window.MAP_CHANGED, keepReason = window.MAP_CHANGE_REASON, keepSummary = window.MAP_CHANGE_SUMMARY;
         var s = document.createElement('script');
         s.src = 'flags.js?t=' + Date.now();
         function restore() {
-          window.FLAGS = keepFlags; window.SHOW_SAMPLE_BANNER = keepBanner; window.AUTO_REFRESH_MINUTES = keepMins;
+          window.FLAGS = keepFlags; window.SHOW_SAMPLE_BANNER = keepBanner; window.AUTO_REFRESH_MINUTES = keepMins; window.MAP_CHECKED = keepChecked; window.MAP_UPDATED = keepUpdated; window.MAP_CHANGED = keepChanged; window.MAP_CHANGE_REASON = keepReason; window.MAP_CHANGE_SUMMARY = keepSummary;
         }
         s.onload = function () {
           var next = snapshot();
