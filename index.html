@@ -204,6 +204,71 @@
       letter-spacing: 0;
       margin-left: 0.4rem;
     }
+    .preview-banner {
+      display: block;
+      flex: 0 0 auto;
+      background: #8a1c1c;
+      color: #fff8e8;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      padding: 0.5rem 0.85rem 0.55rem;
+      line-height: 1.35;
+    }
+    .preview-banner strong { letter-spacing: 0.12em; }
+    .preview-banner span {
+      display: block;
+      font-weight: 500;
+      letter-spacing: 0;
+      font-size: 0.75rem;
+      opacity: 0.95;
+      margin-top: 0.15rem;
+    }
+    .ctf-label.optionB {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 6px;
+      letter-spacing: 0.01em;
+    }
+    .ctf-label.optionB.combined {
+      padding: 2px 7px;
+    }
+    .ctf-label .swatches {
+      display: inline-block;
+      vertical-align: -1px;
+      margin-right: 4px;
+    }
+    .ctf-label .swatches i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #fff;
+      margin-right: -2px;
+    }
+    .pt-dot.dept-gold {
+      background: #c9a227 !important;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #8a6d12;
+    }
+    .legend-example {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(10,35,66,0.12);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .legend-example .chip {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 10px;
+      color: var(--navy);
+      background: rgba(255,255,255,0.95);
+      border-radius: 3px;
+      padding: 1px 5px;
+      box-shadow: 0 0 0 1px rgba(10,35,66,0.28);
+      margin: 0 2px;
+    }
 
     .map-wrap {
       flex: 1 1 auto;
@@ -450,6 +515,7 @@
         <li><span class="key-icon route" aria-hidden="true"></span> Route</li>
         <li><span class="key-icon post-sons" aria-hidden="true"></span> Post with Sons squadron</li>
         <li><span class="key-icon post-other" aria-hidden="true"></span> Other AMVETS post</li>
+        <li><span class="key-icon" aria-hidden="true" style="background:#c9a227;border-radius:50%;width:10px;height:10px;display:inline-block;box-shadow:0 0 0 2px #fff,0 0 0 3px #8a6d12;"></span> Department flag</li>
       </ul>
     </div>
   </header>
@@ -504,29 +570,89 @@
         return 'Map updated ' + formatShort(iso) + ' ET \u00b7 flags checked hourly';
       }
 
-      // Public place wording. Never "at In transit" / "left In transit".
+      function mapCheckedStamp() {
+        var checkedIso = window.MAP_CHECKED || window.MAP_UPDATED;
+        var checked = checkedIso ? formatShort(checkedIso) + ' ET' : '—';
+        var moved = window.MAP_UPDATED ? formatShort(window.MAP_UPDATED) + ' ET' : '—';
+        return 'Last checked ' + checked + ' \u00b7 last move ' + moved;
+      }
+
+      function minutesAgo(iso) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        var mins = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+        if (mins < 1) return 'just now';
+        if (mins < 60) return mins + 'm ago';
+        var hrs = Math.round(mins / 60);
+        return hrs + 'h ago';
+      }
+
+      var TOWN_ABBR = {
+        'West Harrison': 'W. Harrison',
+        'West Harrison, IN': 'W. Harrison',
+        'Indianapolis': 'Indy'
+      };
+
+      function abbreviateTown(town) {
+        if (!town) return '';
+        return TOWN_ABBR[town] || town;
+      }
+
+      function isDept(flag) {
+        var s = String(flag && flag.squadron || '');
+        return s.toLowerCase() === 'dept';
+      }
+
+      function isMovingPlace(place) {
+        return /^(in transit|moving)\b/i.test(place || '');
+      }
+
+      function townFromPlace(place, fallback) {
+        var p = (place || '').trim();
+        var m = /^(?:Moving|In transit)\s+(?:near\s+)?(?:\()?(.+?)\)?$/i.exec(p);
+        if (m) return abbreviateTown(m[1].trim());
+        // "AMVETS Post 13, West Harrison" or "At AMVETS Post 13, West Harrison"
+        m = /(?:,\s*|\bat\s+)([^,]+)$/i.exec(p.replace(/^At\s+/i, ''));
+        if (m) return abbreviateTown(m[1].trim());
+        m = /Post\s+\d+,\s*(.+)$/i.exec(p);
+        if (m) return abbreviateTown(m[1].trim());
+        return abbreviateTown(fallback || '');
+      }
+
+      // Public place wording. Town-level only. Never street addresses.
       function placePhrase(place) {
-        var p = (place || '').replace(/^AMVETS\s+/, '').trim();
+        var p = (place || '').replace(/^AMVETS\s+/, '').replace(/^At\s+/i, '').trim();
         if (!p) return '';
-        var m = /^In transit(?:\s*\((.+)\))?$/i.exec(p);
-        if (m) return m[1] ? ('in transit near ' + m[1].trim()) : 'in transit';
-        return p;
+        var m = /^(?:In transit|Moving)(?:\s+near)?(?:\s*\((.+)\)|\s+(.+))?$/i.exec(p);
+        if (m) {
+          var town = (m[1] || m[2] || '').trim();
+          return town ? ('Moving near ' + abbreviateTown(town)) : 'on the move';
+        }
+        // Strip any residual street-like text; keep "Post N, Town"
+        p = p.replace(/^\d+\s+[^,]+,\s*/, '');
+        var town = townFromPlace(place, p);
+        var post = /Post\s+(\d+)/i.exec(place || '');
+        if (post && town) return 'At Post ' + post[1] + ', ' + town;
+        return town || p;
+      }
+
+      function optionBText(flag, p) {
+        var town = townFromPlace(p.place, flag.city);
+        var moving = isMovingPlace(p.place);
+        if (isDept(flag)) {
+          return moving ? 'DEPT moving' : ('DEPT at ' + town);
+        }
+        var num = String(flag.squadron);
+        if (moving) return num + ' moving ' + town;
+        var post = /Post\s+(\d+)/i.exec(p.place || '');
+                if (post) return num + ' at ' + post[1] + ' ' + town;          // at another squadron's post
+        return num + ' at ' + town;
       }
 
       function pointChipHtml(flag, p, kind) {
-        var name = 'Sqn ' + flag.squadron;
-        var when = formatShort(p.time);
-        var where = placePhrase(p.place);
-        if (kind === 'start') {
-          var startBody = where
-            ? (name + ' start \u00b7 ' + where + ' \u00b7 ' + when)
-            : (name + ' start \u00b7 ' + when);
-          return '<span class="tag start">START</span>' + startBody;
-        }
-        var nowBody = where
-          ? (name + ' \u00b7 ' + where + ' \u00b7 ' + when)
-          : (name + ' \u00b7 ' + when);
-        return '<span class="tag end"><span class="check"></span>NOW</span>' + nowBody;
+        // Option B: compact number + town. No clock, no START/NOW, no "Squadron".
+        // last-seen age belongs in the popup, and only for moving flags.
+        return optionBText(flag, p);
       }
 
       function latestPoint(flags) {
@@ -540,12 +666,13 @@
         return best;
       }
 
-      function dotIcon(color, kind) {
-        var cls = 'pt-dot' + (kind ? ' ' + kind : '');
-        var d = kind ? 16 : 12;
+      function dotIcon(color, kind, dept) {
+        var cls = 'pt-dot' + (kind ? ' ' + kind : '') + (dept ? ' dept-gold' : '');
+        var d = dept ? 18 : (kind ? 16 : 12);
+        var style = dept ? '' : ('style="--flag:' + color + '"');
         return L.divIcon({
           className: '',
-          html: '<div class="' + cls + '" style="--flag:' + color + '"></div>',
+          html: '<div class="' + cls + '" ' + style + '></div>',
           iconSize: [d, d],
           iconAnchor: [d / 2, d / 2],
           popupAnchor: [0, -d / 2]
@@ -722,15 +849,24 @@
         };
       }
 
-      function popupHtml(flag, point, role) {
-        var roleHtml = role
-          ? '<span class="role ' + role + '">' + (role === 'start' ? 'start' : 'now') + '</span>'
-          : '';
+      function popupHtml(flag, point, role, extras) {
+        var who = isDept(flag) ? 'Department flag' : ('Squadron ' + flag.squadron);
         var where = placePhrase(point.place) || '';
+        var moving = isMovingPlace(point.place);
+        var seen = moving && point.time ? ('<p class="when">Last seen ' + minutesAgo(point.time) + '</p>') : '';
+        var when = '<p class="when">' + formatLong(point.time) + '</p>';
+        var more = '';
+        if (extras && extras.length) {
+          more = extras.map(function (ex) {
+            return '<p class="where">' + optionBText(ex.flag, ex.point) +
+              (isMovingPlace(ex.point.place) ? ' · last seen ' + minutesAgo(ex.point.time) : '') +
+              '</p>';
+          }).join('');
+        }
         return '<div class="popup-card">' +
-          '<strong>Sqn ' + flag.squadron + '</strong> — ' + (flag.city || '') + roleHtml +
-          '<p class="when">' + formatLong(point.time) + '</p>' +
+          '<strong>' + who + '</strong>' +
           (where ? '<p class="where">' + where + '</p>' : '') +
+          seen + when + more +
           '</div>';
       }
 
@@ -741,8 +877,8 @@
 
       var latest = latestPoint(flags);
       var updatedEl = document.getElementById('last-updated');
-      if (window.MAP_UPDATED) {
-        updatedEl.textContent = mapUpdatedStamp(window.MAP_UPDATED);
+      if (window.MAP_CHECKED || window.MAP_UPDATED) {
+        updatedEl.textContent = mapCheckedStamp();
       } else if (latest) {
         updatedEl.textContent = mapUpdatedStamp(latest.point.time);
       } else {
@@ -835,74 +971,132 @@
         );
       });
 
+      function coordKey(p) {
+        return Number(p.lat).toFixed(4) + ',' + Number(p.lng).toFixed(4);
+      }
+
       flags.forEach(function (flag) {
         var pts = (flag.points || []).slice().sort(function (a, b) {
           return new Date(a.time) - new Date(b.time);
         });
         if (!pts.length) return;
-
-        var color = flag.color || '#0b3d91';
-        var label = 'Sqn ' + flag.squadron;
+        flag._pts = pts;
+        flag._last = pts[pts.length - 1];
+        var color = isDept(flag) ? '#c9a227' : (flag.color || '#0b3d91');
         var latlngs = pts.map(function (p) { return L.latLng(p.lat, p.lng); });
         allLatLngs = allLatLngs.concat(latlngs);
-
-        L.polyline(latlngs, {
-          color: color,
-          weight: 4,
-          opacity: 0.9,
-          lineJoin: 'round',
-          lineCap: 'round'
-        }).addTo(map);
-
-        var entry = { latlngs: latlngs, color: color, group: L.layerGroup().addTo(map), arrowPts: [] };
-        arrowGroups.push(entry);
-
-        pts.forEach(function (p, idx) {
-          var isStart = idx === 0;
-          var isEnd = idx === pts.length - 1 && pts.length > 1;
-          var role = isStart ? 'start' : (isEnd ? 'end' : null);
-          var marker = L.marker([p.lat, p.lng], {
-            icon: dotIcon(color, role),
-            zIndexOffset: isEnd ? 600 : (isStart ? 500 : 400),
-            title: label + ' — ' + formatShort(p.time)
+        if (latlngs.length > 1) {
+          L.polyline(latlngs, {
+            color: color, weight: 4, opacity: 0.9, lineJoin: 'round', lineCap: 'round'
           }).addTo(map);
-          marker.bindPopup(popupHtml(flag, p, role));
+          arrowGroups.push({ latlngs: latlngs, color: color, group: L.layerGroup().addTo(map), arrowPts: [] });
+        }
+      });
 
-          // Permanent chips only on START and NOW; mid-trip breadcrumbs are tap-only.
-          // Wording: "Sqn 12 · in transit near Muncie · Dec 5, 7:22 PM" / "Sqn 61 start · …".
-          // Never "at In transit" or "left In transit". START chips hide when crowded
-          // (and always on phones) — the start point stays in the marker popup.
-          if (!role && pts.length > 1) return;
-          var kind = (isStart && pts.length > 1) ? 'start' : 'end';
-          var html = pointChipHtml(flag, p, kind);
-          var el = L.DomUtil.create('div', 'ctf-label', map.getPane('ctflabels'));
+      // Co-located last points (e.g. Sqn 12 and 61 both at Post 12) share one
+      // combined chip: "12 · 61 · Muncie" rather than two overlapping labels.
+      var lastGroups = {};
+      flags.forEach(function (flag) {
+        if (!flag._last) return;
+        var k = coordKey(flag._last);
+        (lastGroups[k] || (lastGroups[k] = [])).push(flag);
+      });
+
+      Object.keys(lastGroups).forEach(function (k) {
+        var group = lastGroups[k].slice().sort(function (a, b) {
+          var an = String(a.squadron), bn = String(b.squadron);
+          if (an === 'Dept') return 1;
+          if (bn === 'Dept') return -1;
+          return (parseInt(an, 10) || 0) - (parseInt(bn, 10) || 0);
+        });
+        var first = group[0];
+        var last = first._last;
+        var ll = L.latLng(last.lat, last.lng);
+        var combined = group.length > 1;
+        var color = isDept(first) ? '#c9a227' : (first.color || '#0b3d91');
+
+        var iconHtml, iconSize, dept = group.some(isDept);
+        if (combined) {
+          var dots = group.map(function (f) {
+            var c = isDept(f) ? '#c9a227' : (f.color || '#0b3d91');
+            return '<i style="background:' + c + '"></i>';
+          }).join('');
+          var lines = group.map(function (f) { return optionBText(f, f._last); });
+          var nums = lines.join(' / ');
+          var town = '';
+          var html = group.map(function (f, i) {
+            var c = isDept(f) ? '#c9a227' : (f.color || '#0b3d91');
+            return '<div><span class="swatches"><i style="background:' + c + '"></i></span>' + lines[i] + '</div>';
+          }).join('');
+          var marker = L.marker(ll, {
+            icon: L.divIcon({
+              className: '',
+              html: '<div class="pt-dot" style="--flag:' + color + '"></div>',
+              iconSize: [16, 16],
+              iconAnchor: [8, 8],
+              popupAnchor: [0, -8]
+            }),
+            zIndexOffset: 700,
+            title: nums
+          }).addTo(map);
+          marker.bindPopup(popupHtml(first, last, 'end', group.slice(1).map(function (f) {
+            return { flag: f, point: f._last };
+          })));
+          var el = L.DomUtil.create('div', 'ctf-label optionB combined', map.getPane('ctflabels'));
           el.innerHTML = html;
-          el.title = placePhrase(p.place) || (label + ' — ' + formatShort(p.time));
+          el.title = nums;
           L.DomEvent.on(el, 'click', function (e) { L.DomEvent.stop(e); marker.openPopup(); });
           var leader = L.DomUtil.create('div', 'ctf-leader', map.getPane('ctflabels'));
           labelItems.push({
-            el: el, leader: leader, latlng: L.latLng(p.lat, p.lng), marker: marker,
-            r: role ? 8 : 6,
-            kind: kind,
-            priority: kind === 'end' ? 0 : 1,
-            alwaysShow: kind === 'end'
+            el: el, leader: leader, latlng: ll, marker: marker,
+            r: 8, kind: 'end', priority: 0, alwaysShow: true
           });
-        });
-
-        var last = pts[pts.length - 1];
-        var item = L.DomUtil.create('div', 'legend-item', legendRoot);
-        item.innerHTML =
-          '<div class="legend-swatch" style="background:' + color + '"></div>' +
-          '<div><div class="legend-title">' + label + (flag.city ? ' — ' + flag.city : '') + '</div>' +
-          '<div class="legend-meta">Last seen: ' + formatShort(last.time) + '</div>' +
-          '<div class="legend-meta">' + (placePhrase(last.place) || '') + '</div></div>';
+        } else {
+          var flag = first;
+          var marker = L.marker(ll, {
+            icon: dotIcon(color, 'end', isDept(flag)),
+            zIndexOffset: 600,
+            title: optionBText(flag, last)
+          }).addTo(map);
+          marker.bindPopup(popupHtml(flag, last, 'end'));
+          var el = L.DomUtil.create('div', 'ctf-label optionB' + (isDept(flag) ? ' dept' : ''), map.getPane('ctflabels'));
+          el.innerHTML = pointChipHtml(flag, last, 'end');
+          el.title = optionBText(flag, last);
+          L.DomEvent.on(el, 'click', function (e) { L.DomEvent.stop(e); marker.openPopup(); });
+          var leader = L.DomUtil.create('div', 'ctf-leader', map.getPane('ctflabels'));
+          labelItems.push({
+            el: el, leader: leader, latlng: ll, marker: marker,
+            r: 8, kind: 'end', priority: 0, alwaysShow: true
+          });
+        }
       });
 
-      if (window.MAP_UPDATED) {
-        var stamp = L.DomUtil.create('div', 'legend-meta', legendRoot);
-        stamp.style.marginTop = '6px';
-        stamp.textContent = mapUpdatedStamp(window.MAP_UPDATED);
-      }
+      flags.forEach(function (flag) {
+        var pts = flag._pts || [];
+        if (!pts.length) return;
+        var color = isDept(flag) ? '#c9a227' : (flag.color || '#0b3d91');
+        var last = flag._last;
+        var item = L.DomUtil.create('div', 'legend-item', legendRoot);
+        var title = isDept(flag) ? 'Department flag' : ('Sqn ' + flag.squadron);
+        var chip = optionBText(flag, last);
+        item.innerHTML =
+          '<div class="legend-swatch" style="background:' + color + '"></div>' +
+          '<div><div class="legend-title">' + title + '</div>' +
+          '<div class="legend-meta">' + chip + '</div>' +
+          '<div class="legend-meta">' + (placePhrase(last.place) || '') +
+          (isMovingPlace(last.place) ? ' · last seen ' + minutesAgo(last.time) : '') +
+          '</div></div>';
+      });
+
+      var stamp = L.DomUtil.create('div', 'legend-meta', legendRoot);
+      stamp.style.marginTop = '6px';
+      stamp.textContent = mapCheckedStamp();
+
+      var ex = L.DomUtil.create('div', 'legend-example', legendRoot);
+      ex.innerHTML = 'Label style (example, not a live flag): ' +
+        '<span class="chip">26 moving Pendleton</span> = moving · <span class="chip">26 at 12 Muncie</span> = at another post · ' +
+        '<span class="chip">26 at 26 Pendleton</span> = at home post. ' +
+        '12 and 61 share one chip at Post 12, Muncie.';
 
       if (posts.length) {
         var postKey = L.DomUtil.create('div', 'legend-meta', legendRoot);
@@ -921,16 +1115,20 @@
       // zoomed, put the map back where they had it (one time only).
       var keptView = null;
       try { keptView = JSON.parse(sessionStorage.getItem('ctfKeptView') || 'null'); sessionStorage.removeItem('ctfKeptView'); } catch (e) {}
-      if (keptView && isFinite(keptView.lat) && isFinite(keptView.lng) && isFinite(keptView.z)) {
+      var shot = /[?&]shot=([^&]+)/.exec(location.search);
+      shot = shot ? shot[1] : '';
+      if (keptView && isFinite(keptView.lat) && isFinite(keptView.lng) && isFinite(keptView.z) && !shot) {
         map.setView([keptView.lat, keptView.lng], keptView.z);
+      } else if (shot === 'muncie') {
+        map.setView([40.258645, -85.368538], 13);
       } else if (allLatLngs.length === 1) {
         map.setView(allLatLngs[0], 13);
       } else if (allLatLngs.length > 1) {
         var narrow = map.getSize().x < 640;
         map.fitBounds(L.latLngBounds(allLatLngs), {
-          paddingTopLeft: narrow ? L.point(28, 36) : L.point(50, 50),
-          paddingBottomRight: narrow ? L.point(28, 36) : L.point(100, 70),
-          maxZoom: 14
+          paddingTopLeft: narrow ? L.point(28, 80) : L.point(50, 80),
+          paddingBottomRight: narrow ? L.point(28, 36) : L.point(120, 80),
+          maxZoom: shot === 'statewide' ? 8 : 14
         });
       }
 
@@ -948,7 +1146,7 @@
       setTimeout(function () {
         map.on('dragstart zoomstart', function () { window.ctfUserMoved = true; });
       }, 0);
-      if (keptView) window.ctfUserMoved = true;
+      if (keptView && !shot) window.ctfUserMoved = true;
 
       window.mapReady = true;
       window.ctfMap = map;
@@ -973,7 +1171,7 @@
       mins = Math.max(mins, 1);
 
       function snapshot() {
-        return JSON.stringify([window.FLAGS || [], !!window.SHOW_SAMPLE_BANNER]);
+        return JSON.stringify([window.FLAGS || [], !!window.SHOW_SAMPLE_BANNER, window.MAP_CHECKED || '']);
       }
       var current = snapshot();
       var busy = false;
