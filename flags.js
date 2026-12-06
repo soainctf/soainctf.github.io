@@ -5,7 +5,8 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = '2026-12-06T16:00:00-05:00';  // shown as 'Map updated ... ET'
+window.MAP_UPDATED = '2026-12-06T16:34:36-05:00';  // last position change
+window.MAP_CHECKED = '2026-12-06T16:34:36-05:00';  // last check-in (heartbeat)
 window.AUTO_REFRESH_MINUTES = 15;
 
 window.FLAGS = [
@@ -19,6 +20,12 @@ window.FLAGS = [
         "lng": -85.33636,
         "time": "2026-12-05T19:22:58-05:00",
         "place": "In transit (Muncie)"
+      },
+      {
+        "lat": 40.258645,
+        "lng": -85.368538,
+        "time": "2026-12-06T12:48:00-05:00",
+        "place": "AMVETS Post 12, Muncie"
       }
     ]
   },
@@ -38,6 +45,12 @@ window.FLAGS = [
         "lng": -85.33636,
         "time": "2026-12-05T19:22:58-05:00",
         "place": "In transit (Muncie)"
+      },
+      {
+        "lat": 40.258645,
+        "lng": -85.368538,
+        "time": "2026-12-06T12:48:00-05:00",
+        "place": "AMVETS Post 12, Muncie"
       }
     ]
   },
@@ -88,6 +101,12 @@ window.FLAGS = [
         "lng": -86.03244,
         "time": "2026-12-06T15:56:45-05:00",
         "place": "In transit (Indianapolis)"
+      },
+      {
+        "lat": 39.94971,
+        "lng": -86.00537,
+        "time": "2026-12-06T16:26:36-05:00",
+        "place": "In transit (Fishers)"
       }
     ]
   }
