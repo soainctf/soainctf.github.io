@@ -1,0 +1,63 @@
+/**
+ * Sons of AMVETS Department of Indiana - Capture the Flag Tracker
+ * GENERATED hourly — hand edits are overwritten.
+ * Post-level and street/town-level only. Never homes or house numbers.
+ */
+
+window.SHOW_SAMPLE_BANNER = false;
+window.MAP_UPDATED = '2026-12-05T19:22:58-05:00';  // shown as 'Map updated ... ET'
+window.AUTO_REFRESH_MINUTES = 15;
+
+window.FLAGS = [
+  {
+    "squadron": "12",
+    "city": "Muncie",
+    "color": "#2e7d32",
+    "points": [
+      {
+        "lat": 40.19557,
+        "lng": -85.33636,
+        "time": "2026-12-05T19:22:58-05:00",
+        "place": "In transit"
+      }
+    ]
+  },
+  {
+    "squadron": "61",
+    "city": "Rockville",
+    "color": "#b3282d",
+    "points": [
+      {
+        "lat": 39.92687,
+        "lng": -86.06793,
+        "time": "2026-12-05T13:58:39-05:00",
+        "place": "In transit"
+      },
+      {
+        "lat": 40.19557,
+        "lng": -85.33636,
+        "time": "2026-12-05T19:22:58-05:00",
+        "place": "In transit"
+      }
+    ]
+  },
+  {
+    "squadron": "99",
+    "city": "Indianapolis",
+    "color": "#0b3d91",
+    "points": [
+      {
+        "lat": 39.92687,
+        "lng": -86.06793,
+        "time": "2026-12-05T13:58:39-05:00",
+        "place": "In transit"
+      },
+      {
+        "lat": 39.256791,
+        "lng": -84.820053,
+        "time": "2026-12-05T19:22:58-05:00",
+        "place": "AMVETS Post 13, West Harrison"
+      }
+    ]
+  }
+];

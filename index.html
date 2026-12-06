@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Capture the Flag — Sons of AMVETS Indiana</title>
+  <meta name="description" content="Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Capture the Flag — Sons of AMVETS Indiana">
+  <meta property="og:description" content="Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.">
+  <meta property="og:url" content="https://soainctf.github.io/">
+  <meta property="og:image" content="https://soainctf.github.io/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Capture the Flag — Sons of AMVETS Indiana">
+  <meta name="twitter:description" content="Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.">
+  <meta name="twitter:image" content="https://soainctf.github.io/og-image.png">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <link rel="stylesheet" href="lib/leaflet.css">
+  <style>
+    :root {
+      --navy: #0a2342;
+      --navy-2: #12315c;
+      --gold: #c5a048;
+      --gold-soft: #e8d59a;
+      --ink: #142033;
+      --muted: #5b6778;
+      --paper: #f4f1ea;
+      --banner: #f3c14e;
+      --banner-ink: #3a2a00;
+      --start: #1f7a3a;
+      --end: #b42318;
+      --shadow: 0 2px 10px rgba(10, 35, 66, 0.18);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--navy);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #fff;
+      padding: calc(0.55rem + var(--safe-top)) 1rem 0.65rem;
+      border-bottom: 3px solid var(--gold);
+      flex: 0 0 auto;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.15rem 1.25rem;
+    }
+    .header-titles { min-width: 0; }
+    .header .brand {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      line-height: 1.05;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+    }
+    .header .sub {
+      margin: 0.18rem 0 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #fff;
+      opacity: 0.92;
+    }
+    .header .updated {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--gold-soft);
+      white-space: nowrap;
+    }
+    .header .tagline {
+      margin: 0.4rem 0 0;
+      font-size: 0.84rem;
+      line-height: 1.35;
+      color: #e8eef6;
+      max-width: 46rem;
+    }
+    .header-key {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.85rem;
+      margin: 0.45rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .header-key li {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #d7deea;
+    }
+    .key-icon {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      position: relative;
+    }
+    .key-icon.flag-start {
+      width: 12px;
+      height: 12px;
+      background: var(--start);
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.25);
+    }
+    .key-icon.flag-now {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.25);
+      background: repeating-conic-gradient(#111 0% 25%, #f4f4f4 0% 50%) 0 0 / 6px 6px;
+    }
+    .key-icon.route {
+      width: 16px;
+      height: 8px;
+      background: transparent;
+    }
+    .key-icon.route::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 5px;
+      top: 50%;
+      height: 2px;
+      background: var(--gold);
+      transform: translateY(-50%);
+    }
+    .key-icon.route::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      border-style: solid;
+      border-width: 4px 0 4px 6px;
+      border-color: transparent transparent transparent var(--gold);
+    }
+    .key-icon.post-sons {
+      width: 9px;
+      height: 9px;
+      background: #9eb4d4;
+      border: 1.5px solid #fff;
+      border-radius: 1.5px;
+    }
+    .key-icon.post-other {
+      width: 8px;
+      height: 8px;
+      background: #9aa3b0;
+      border: 1.5px solid #fff;
+      border-radius: 50%;
+    }
+
+    .sample-banner {
+      display: none;
+      flex: 0 0 auto;
+      background: var(--banner);
+      color: var(--banner-ink);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      padding: 0.4rem 0.75rem;
+      text-transform: uppercase;
+    }
+    .sample-banner.visible { display: block; }
+    .sample-banner span {
+      text-transform: none;
+      font-weight: 600;
+      letter-spacing: 0;
+      margin-left: 0.4rem;
+    }
+
+    .map-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+    }
+    #map {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 280px;
+      background: #d7e0ea;
+    }
+    .legend-dock {
+      flex: 0 0 auto;
+      background: #fff;
+      padding: 0.55rem 1rem calc(0.65rem + var(--safe-bottom));
+      border-top: 1px solid #e2e6ec;
+    }
+    @media (min-width: 641px) {
+      .legend-dock {
+        position: absolute;
+        left: 10px;
+        bottom: 24px;
+        z-index: 1000;
+        padding: 0;
+        border: none;
+        background: transparent;
+        max-width: 280px;
+      }
+    }
+
+    .legend {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(10, 35, 66, 0.12);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 0.65rem 0.75rem 0.7rem;
+      min-width: 200px;
+      max-width: 100%;
+      max-height: min(50vh, 320px);
+      overflow: auto;
+    }
+    @media (min-width: 641px) {
+      .legend { max-width: 280px; }
+    }
+    .legend h2 {
+      margin: 0 0 0.45rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--navy);
+      border-bottom: 1px solid #e2e6ec;
+      padding-bottom: 0.3rem;
+    }
+    .legend-item {
+      display: grid;
+      grid-template-columns: 14px 1fr;
+      gap: 0.15rem 0.5rem;
+      margin-top: 0.45rem;
+      font-size: 0.8rem;
+      line-height: 1.3;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      margin-top: 0.2rem;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.15);
+    }
+    .legend-title { font-weight: 700; color: var(--navy); }
+    .legend-meta { color: var(--muted); font-size: 0.74rem; }
+
+    .leaflet-container { font-family: inherit; }
+
+    /* Point markers: small dots so they don't hide the map */
+    .pt-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--flag, #0b3d91);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+    .pt-dot.start, .pt-dot.end { width: 16px; height: 16px; }
+    .pt-dot.start { background: var(--start); }
+    .pt-dot.end { background: var(--end); }
+
+    /* AMVETS post destinations (quiet). Sons posts are small navy squares;
+       posts without a Sons squadron are smaller, lighter circles. */
+    .post-dot {
+      width: 9px;
+      height: 9px;
+      background: #1a3358;
+      border: 1.5px solid #fff;
+      border-radius: 1.5px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28);
+      opacity: 0.9;
+    }
+    .post-dot.no-sons {
+      width: 7px;
+      height: 7px;
+      background: #9aa3b0;
+      border: 1.5px solid #f7f7f7;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+      opacity: 0.75;
+    }
+    .legend-swatch.post-sons {
+      background: #1a3358;
+      border-radius: 1.5px;
+    }
+    .legend-swatch.post-nons {
+      background: #9aa3b0;
+      border-radius: 50%;
+      width: 10px;
+      height: 10px;
+      margin-left: 1px;
+    }
+
+    /* Labels: compact chips placed by the collision-avoidance layout below */
+    .leaflet-ctflabels-pane { pointer-events: none; }
+    .ctf-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      white-space: nowrap;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 1px 4px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--navy);
+      box-shadow: 0 0 0 1px rgba(10, 35, 66, 0.28), 0 1px 2px rgba(0, 0, 0, 0.18);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .ctf-label .tag {
+      display: inline-block;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      line-height: 1.25;
+      padding: 0 3px;
+      margin-right: 3px;
+      border-radius: 2px;
+      color: #fff;
+      vertical-align: 0.5px;
+    }
+    .ctf-label .tag.start { background: var(--start); }
+    .ctf-label .tag.end { background: var(--end); }
+    .ctf-label .check {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 2px;
+      vertical-align: -0.5px;
+      background: repeating-conic-gradient(#111 0% 25%, #f4f4f4 0% 50%) 0 0 / 3.5px 3.5px;
+      border-radius: 1px;
+    }
+    .ctf-leader {
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 1px;
+      background: rgba(10, 35, 66, 0.65);
+      transform-origin: 0 50%;
+      pointer-events: none;
+    }
+    .ctf-zooming .leaflet-ctflabels-pane { visibility: hidden; }
+
+    .popup-card { min-width: 180px; max-width: 260px; }
+    .popup-card strong { color: var(--navy); }
+    .popup-card .role {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-left: 0.35rem;
+      vertical-align: middle;
+    }
+    .popup-card .role.start { background: #e5f6ea; color: var(--start); }
+    .popup-card .role.end { background: #fdecea; color: var(--end); }
+    .popup-card .when { margin: 0.25rem 0 0.15rem; font-weight: 600; }
+    .popup-card .where { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+    /* Direction arrows: the icon box is centered exactly on the track point */
+    .arrow-icon { display: block; width: 14px; height: 14px; }
+
+    .empty-msg {
+      position: absolute;
+      z-index: 1000;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      padding: 1rem 1.25rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .header { padding: calc(0.4rem + var(--safe-top)) 0.75rem 0.45rem; }
+      .header .brand { font-size: 1.12rem; letter-spacing: 0.05em; }
+      .header .sub { font-size: 0.7rem; margin-top: 0.08rem; }
+      .header .tagline { font-size: 0.72rem; margin-top: 0.28rem; }
+      .header .updated { font-size: 0.68rem; width: 100%; }
+      .header-key { gap: 0.25rem 0.65rem; margin-top: 0.32rem; }
+      .header-key li { font-size: 0.62rem; }
+      .legend {
+        min-width: 0;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+        max-height: none;
+        background: transparent;
+      }
+      .legend h2 { font-size: 0.68rem; }
+      .legend-item { font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="header-titles">
+          <h1 class="brand">Capture the Flag</h1>
+          <p class="sub">Sons of AMVETS · Department of Indiana</p>
+        </div>
+        <p class="updated" id="last-updated">Map updated —</p>
+      </div>
+      <p class="tagline">Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.</p>
+      <ul class="header-key" aria-label="Map legend">
+        <li><span class="key-icon flag-start" aria-hidden="true"></span> Start</li>
+        <li><span class="key-icon flag-now" aria-hidden="true"></span> Current spot</li>
+        <li><span class="key-icon route" aria-hidden="true"></span> Route</li>
+        <li><span class="key-icon post-sons" aria-hidden="true"></span> Post with Sons squadron</li>
+        <li><span class="key-icon post-other" aria-hidden="true"></span> Other AMVETS post</li>
+      </ul>
+    </div>
+  </header>
+  <div id="sample-banner" class="sample-banner">
+    SAMPLE DATA <span>Example points for a demo — not live tracking</span>
+  </div>
+  <div class="map-wrap">
+    <div id="map" role="application" aria-label="Flag location map"></div>
+    <div id="legend-dock" class="legend-dock"></div>
+  </div>
+
+  <script src="lib/leaflet.js"></script>
+  <script>
+    // Load flags.js. Over http(s) add a cache-buster so an auto-refresh reload
+    // always gets the newest file (GitHub Pages caches files ~10 minutes).
+    // Opened from disk (file://) it loads flags.js exactly as before.
+    (function () {
+      var web = /^https?:$/.test(location.protocol);
+      document.write('<script src="flags.js' + (web ? '?t=' + Date.now() : '') + '"><\/script>');
+      document.write('<script src="posts.js"><\/script>');
+    })();
+  </script>
+  <noscript><p>This map needs JavaScript.</p></noscript>
+  <script>
+    (function () {
+      var TZ = 'America/Indiana/Indianapolis';
+
+      function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+      function formatShort(iso) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        var md = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: TZ }).format(d);
+        var time = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: TZ }).format(d);
+        return md + ', ' + time;
+      }
+
+      function formatLong(iso) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        var date = new Intl.DateTimeFormat('en-US', {
+          weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: TZ
+        }).format(d);
+        var time = new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric', minute: '2-digit', timeZone: TZ
+        }).format(d);
+        return date + ', ' + time + ' ET';
+      }
+
+      function latestPoint(flags) {
+        var best = null;
+        flags.forEach(function (flag) {
+          (flag.points || []).forEach(function (p) {
+            var t = new Date(p.time).getTime();
+            if (!isNaN(t) && (!best || t > best.t)) best = { t: t, point: p, flag: flag };
+          });
+        });
+        return best;
+      }
+
+      function dotIcon(color, kind) {
+        var cls = 'pt-dot' + (kind ? ' ' + kind : '');
+        var d = kind ? 16 : 12;
+        return L.divIcon({
+          className: '',
+          html: '<div class="' + cls + '" style="--flag:' + color + '"></div>',
+          iconSize: [d, d],
+          iconAnchor: [d / 2, d / 2],
+          popupAnchor: [0, -d / 2]
+        });
+      }
+
+      function arrowSvg(color) {
+        // Triangle drawn around the viewBox center (12,12) so rotation keeps it on the line
+        return '<svg class="arrow-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+          '<polygon points="12,3 21,20 12,15.5 3,20" transform="translate(0,0.5)" fill="' + color + '" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>' +
+          '</svg>';
+      }
+
+      // Arrows are re-placed in screen space on every zoom so they sit on the
+      // line, keep even spacing, and stay clear of the point markers.
+      var arrowGroups = [];
+      function placeArrows(map, entry) {
+        entry.group.clearLayers();
+        entry.arrowPts = [];
+        var z = map.getZoom();
+        var ll = entry.latlngs;
+        for (var i = 0; i < ll.length - 1; i++) {
+          var p = map.project(ll[i], z), q = map.project(ll[i + 1], z);
+          var dx = q.x - p.x, dy = q.y - p.y;
+          var len = Math.sqrt(dx * dx + dy * dy);
+          if (len < 44) continue;            // too short to fit an arrow clear of the dots
+          var n = Math.max(1, Math.floor(len / 160));
+          var angle = Math.atan2(dx, -dy) * 180 / Math.PI;  // 0 = pointing up (north)
+          for (var k = 1; k <= n; k++) {
+            var t = k / (n + 1);
+            var pt = map.unproject(L.point(p.x + dx * t, p.y + dy * t), z);
+            entry.arrowPts.push(pt);
+            L.marker(pt, {
+              icon: L.divIcon({
+                className: '',
+                html: '<div style="width:14px;height:14px;transform:rotate(' + angle.toFixed(1) + 'deg);transform-origin:50% 50%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))">' +
+                      arrowSvg(entry.color) + '</div>',
+                iconSize: [14, 14],
+                iconAnchor: [7, 7]
+              }),
+              interactive: false,
+              keyboard: false,
+              zIndexOffset: 200
+            }).addTo(entry.group);
+          }
+        }
+      }
+
+      // ---------- Label collision avoidance (screen space) ----------
+      var labelItems = [];   // { el, leader, latlng, marker, r, priority, alwaysShow }
+      var DIRS = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1]]; // E, NE, N, NW, W, SW, S, SE
+      var GAPS = [3, 9, 18, 30, 46, 64];
+      var LEADER_FROM = 2;   // ring index from which a leader line is drawn
+
+      function rectsHit(a, b) {
+        return a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+      }
+      function segHitsRect(p, q, r) {
+        // Liang-Barsky clip of segment pq against rect r
+        var t0 = 0, t1 = 1, dx = q.x - p.x, dy = q.y - p.y;
+        var P = [-dx, dx, -dy, dy], Q = [p.x - r.x0, r.x1 - p.x, p.y - r.y0, r.y1 - p.y];
+        for (var i = 0; i < 4; i++) {
+          if (P[i] === 0) { if (Q[i] < 0) return false; continue; }
+          var t = Q[i] / P[i];
+          if (P[i] < 0) { if (t > t1) return false; if (t > t0) t0 = t; }
+          else { if (t < t0) return false; if (t < t1) t1 = t; }
+        }
+        return true;
+      }
+      function inflate(r, d) { return { x0: r.x0 - d, y0: r.y0 - d, x1: r.x1 + d, y1: r.y1 + d }; }
+
+      function uiObstacles(map) {
+        var out = [];
+        var box = map.getContainer().getBoundingClientRect();
+        var sel = ['.leaflet-control-zoom', '.leaflet-control-attribution', '#legend-dock .legend'];
+        sel.forEach(function (q) {
+          var el = document.querySelector(q);
+          if (!el) return;
+          var b = el.getBoundingClientRect();
+          if (!b.width || !b.height) return;
+          var r = { x0: b.left - box.left, y0: b.top - box.top, x1: b.right - box.left, y1: b.bottom - box.top };
+          if (r.x1 > 0 && r.y1 > 0 && r.x0 < box.width && r.y0 < box.height) out.push(inflate(r, 4));
+        });
+        return out;
+      }
+
+      function layoutLabels(map) {
+        var size = map.getSize();
+        var obstacles = uiObstacles(map);
+        var segs = [];
+        labelItems.forEach(function (it) {
+          var c = map.latLngToContainerPoint(it.latlng);
+          it.c = c;
+          obstacles.push({ x0: c.x - it.r - 2, y0: c.y - it.r - 2, x1: c.x + it.r + 2, y1: c.y + it.r + 2 });
+        });
+        arrowGroups.forEach(function (g) {
+          g.arrowPts.forEach(function (ll) {
+            var c = map.latLngToContainerPoint(ll);
+            obstacles.push({ x0: c.x - 8, y0: c.y - 8, x1: c.x + 8, y1: c.y + 8 });
+          });
+          for (var i = 0; i < g.latlngs.length - 1; i++) {
+            segs.push([map.latLngToContainerPoint(g.latlngs[i]), map.latLngToContainerPoint(g.latlngs[i + 1])]);
+          }
+        });
+
+        // measure
+        labelItems.forEach(function (it) {
+          it.el.style.display = '';
+          it.w = it.el.offsetWidth;
+          it.h = it.el.offsetHeight;
+        });
+
+        var placed = [];
+        var order = labelItems.slice().sort(function (a, b) { return a.priority - b.priority; });
+        order.forEach(function (it) {
+          var c = it.c;
+          var best = null, fallback = null;
+          if (c.x < 0 || c.y < 0 || c.x > size.x || c.y > size.y) {   // point is off-screen
+            it.el.style.display = 'none'; it.leader.style.display = 'none'; it.shown = false; return;
+          }
+          for (var g = 0; g < GAPS.length && !best; g++) {
+            for (var d = 0; d < DIRS.length; d++) {
+              var ux = DIRS[d][0], uy = DIRS[d][1];
+              var diag = ux !== 0 && uy !== 0;
+              var dist = it.r + GAPS[g];
+              var ax = c.x + ux * dist * (diag ? 0.7071 : 1);
+              var ay = c.y + uy * dist * (diag ? 0.7071 : 1);
+              var x0 = ux > 0 ? ax : (ux < 0 ? ax - it.w : ax - it.w / 2);
+              var y0 = uy > 0 ? ay : (uy < 0 ? ay - it.h : ay - it.h / 2);
+              var rect = { x0: x0, y0: y0, x1: x0 + it.w, y1: y0 + it.h };
+              var hits = 0;
+              if (rect.x0 < 2 || rect.y0 < 2 || rect.x1 > size.x - 2 || rect.y1 > size.y - 2) hits += 5;
+              var padded = inflate(rect, 2);
+              for (var i = 0; i < placed.length; i++) if (rectsHit(padded, placed[i])) hits += 3;
+              for (var j = 0; j < obstacles.length; j++) if (rectsHit(padded, obstacles[j])) hits += 2;
+              for (var k = 0; k < segs.length; k++) if (segHitsRect(segs[k][0], segs[k][1], inflate(rect, 3))) hits += 1;
+              var cand = { rect: rect, ring: g, ax: ax, ay: ay, hits: hits };
+              if (hits === 0) { best = cand; break; }
+              if (!fallback || hits < fallback.hits) fallback = cand;
+            }
+          }
+          if (!best && it.alwaysShow) best = fallback;  // START/END always shown
+          if (!best) {                                  // low-priority time label: hide at this zoom
+            it.el.style.display = 'none'; it.leader.style.display = 'none'; it.shown = false; return;
+          }
+          it.shown = true;
+          placed.push(best.rect);
+          L.DomUtil.setPosition(it.el, map.containerPointToLayerPoint([best.rect.x0, best.rect.y0]));
+          if (best.ring >= LEADER_FROM) {
+            // line from the dot edge to the nearest point on the label box
+            var tx = Math.max(best.rect.x0, Math.min(c.x, best.rect.x1));
+            var ty = Math.max(best.rect.y0, Math.min(c.y, best.rect.y1));
+            var lx = tx - c.x, ly = ty - c.y, L2 = Math.sqrt(lx * lx + ly * ly) || 1;
+            var sx = c.x + lx / L2 * (it.r + 1), sy = c.y + ly / L2 * (it.r + 1);
+            var len = Math.max(0, L2 - it.r - 1);
+            var lp = map.containerPointToLayerPoint([sx, sy]);
+            it.leader.style.display = '';
+            it.leader.style.width = len.toFixed(1) + 'px';
+            it.leader.style.transform = 'translate3d(' + lp.x + 'px,' + lp.y + 'px,0) rotate(' + (Math.atan2(ly, lx) * 180 / Math.PI).toFixed(1) + 'deg)';
+          } else {
+            it.leader.style.display = 'none';
+          }
+        });
+        window.ctfLabelStats = {
+          zoom: map.getZoom(),
+          shown: labelItems.filter(function (x) { return x.shown; }).length,
+          hidden: labelItems.filter(function (x) { return !x.shown; }).length,
+          total: labelItems.length
+        };
+      }
+
+      function popupHtml(flag, point, role) {
+        var roleHtml = role
+          ? '<span class="role ' + role + '">' + role + '</span>'
+          : '';
+        return '<div class="popup-card">' +
+          '<strong>Sqn ' + flag.squadron + '</strong> — ' + (flag.city || '') + roleHtml +
+          '<p class="when">' + formatLong(point.time) + '</p>' +
+          '<p class="where">' + (point.place || '') + '</p>' +
+          '</div>';
+      }
+
+      var flags = Array.isArray(window.FLAGS) ? window.FLAGS : [];
+      if (window.SHOW_SAMPLE_BANNER) {
+        document.getElementById('sample-banner').classList.add('visible');
+      }
+
+      var latest = latestPoint(flags);
+      var updatedEl = document.getElementById('last-updated');
+      if (window.MAP_UPDATED) {
+        updatedEl.textContent = 'Map updated ' + formatShort(window.MAP_UPDATED) + ' ET';
+      } else if (latest) {
+        updatedEl.textContent = 'Map updated ' + formatShort(latest.point.time) + ' ET';
+      } else {
+        updatedEl.textContent = 'Map updated —';
+      }
+
+      var map = L.map('map', {
+        zoomControl: true,
+        attributionControl: true
+      });
+
+      // Tiles: optional local-first layer (tiles/ folder, works offline) that falls
+      // back to live OpenStreetMap tiles for anything not cached.
+      var ONLINE_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+      var OfflineFirstTiles = L.TileLayer.extend({
+        createTile: function (coords, done) {
+          var tile = document.createElement('img');
+          var self = this;
+          tile.alt = '';
+          tile.setAttribute('role', 'presentation');
+          L.DomEvent.on(tile, 'load', L.Util.bind(this._tileOnLoad, this, done, tile));
+          L.DomEvent.on(tile, 'error', function (e) {
+            if (!tile._triedOnline) {
+              tile._triedOnline = true;
+              tile.src = L.Util.template(ONLINE_TILES, { z: self._getZoomForUrl(), x: coords.x, y: coords.y });
+            } else {
+              self._tileOnError(done, tile, e);
+            }
+          });
+          tile.src = this.getTileUrl(coords);
+          return tile;
+        }
+      });
+      // USE_LOCAL_TILES stays false unless a tiles/{z}/{x}/{y}.png folder is added
+      // next to this file. With false, the map loads live OpenStreetMap tiles
+      // (needs internet; works fine when index.html is opened directly from disk).
+      var USE_LOCAL_TILES = false;
+      var tileAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+      if (USE_LOCAL_TILES) {
+        new OfflineFirstTiles('tiles/{z}/{x}/{y}.png', {
+          maxZoom: 18, maxNativeZoom: 16, attribution: tileAttribution
+        }).addTo(map);
+      } else {
+        L.tileLayer(ONLINE_TILES, { maxZoom: 19, attribution: tileAttribution }).addTo(map);
+      }
+
+      map.createPane('ctfposts');
+      map.getPane('ctfposts').style.zIndex = 420;
+      map.createPane('ctflabels');
+      map.getPane('ctflabels').style.zIndex = 650;
+
+      var allLatLngs = [];
+      var legendRoot = L.DomUtil.create('div', 'legend');
+      legendRoot.innerHTML = '<h2>Flags</h2>';
+
+      if (!flags.length) {
+        var empty = L.DomUtil.create('div', 'empty-msg');
+        empty.textContent = 'No flags in flags.js yet.';
+        document.getElementById('map').appendChild(empty);
+        map.setView([39.8283, -86.15], 8);
+      }
+
+      var posts = (Array.isArray(window.POSTS) ? window.POSTS : []).filter(function (p) {
+        return p && isFinite(p.lat) && isFinite(p.lng) && String(p.post) !== 'Dept';
+      });
+      posts.forEach(function (p) {
+        var sons = !!p.has_sons;
+        var d = sons ? 9 : 7;
+        var icon = L.divIcon({
+          className: '',
+          html: '<div class="post-dot' + (sons ? '' : ' no-sons') + '"></div>',
+          iconSize: [d, d],
+          iconAnchor: [d / 2, d / 2]
+        });
+        var title = p.name + (p.town ? ' — ' + p.town : '');
+        var marker = L.marker([p.lat, p.lng], {
+          icon: icon,
+          pane: 'ctfposts',
+          zIndexOffset: sons ? 80 : 40,
+          title: title,
+          keyboard: true
+        }).addTo(map);
+        var where = p.address || ((p.town || '') + (p.town ? ', IN' : ''));
+        var kind = sons ? 'Sons squadron home post / destination' : 'AMVETS post (no Sons squadron) — flag destination';
+        marker.bindPopup(
+          '<div class="popup-card"><strong>' + (p.name || ('Post ' + p.post)) + '</strong>' +
+          (p.town ? ' — ' + p.town : '') +
+          '<p class="where">' + where + '</p>' +
+          '<p class="when">' + kind + '</p></div>'
+        );
+      });
+
+      flags.forEach(function (flag) {
+        var pts = (flag.points || []).slice().sort(function (a, b) {
+          return new Date(a.time) - new Date(b.time);
+        });
+        if (!pts.length) return;
+
+        var color = flag.color || '#0b3d91';
+        var label = 'Sqn ' + flag.squadron;
+        var latlngs = pts.map(function (p) { return L.latLng(p.lat, p.lng); });
+        allLatLngs = allLatLngs.concat(latlngs);
+
+        L.polyline(latlngs, {
+          color: color,
+          weight: 4,
+          opacity: 0.9,
+          lineJoin: 'round',
+          lineCap: 'round'
+        }).addTo(map);
+
+        var entry = { latlngs: latlngs, color: color, group: L.layerGroup().addTo(map), arrowPts: [] };
+        arrowGroups.push(entry);
+
+        pts.forEach(function (p, idx) {
+          var isStart = idx === 0;
+          var isEnd = idx === pts.length - 1 && pts.length > 1;
+          var role = isStart ? 'start' : (isEnd ? 'end' : null);
+          var marker = L.marker([p.lat, p.lng], {
+            icon: dotIcon(color, role),
+            zIndexOffset: isEnd ? 600 : (isStart ? 500 : 400),
+            title: label + ' — ' + formatShort(p.time)
+          }).addTo(map);
+          marker.bindPopup(popupHtml(flag, p, role));
+
+          // Dec 5 2026: permanent labels only on START ("Left ...") and END ("Now at ...");
+          // breadcrumbs show their time in the tap/hover popup only.
+          if (!role && pts.length > 1) return;
+          var html;
+          var short = function (pl) { return (pl || '').replace(/^AMVETS /, ''); };
+          if (pts.length === 1) html = '<span class="tag end"><span class="check"></span>NOW</span>' + label + ' at ' + short(p.place) + ' · ' + formatShort(p.time);
+          else if (isStart) html = '<span class="tag start">START</span>' + label + ' left ' + short(p.place) + ' · ' + formatShort(p.time);
+          else html = '<span class="tag end"><span class="check"></span>NOW</span>' + label + ' at ' + short(p.place) + ' · ' + formatShort(p.time);
+          var el = L.DomUtil.create('div', 'ctf-label', map.getPane('ctflabels'));
+          el.innerHTML = html;
+          el.title = (p.place || '');
+          L.DomEvent.on(el, 'click', function (e) { L.DomEvent.stop(e); marker.openPopup(); });
+          var leader = L.DomUtil.create('div', 'ctf-leader', map.getPane('ctflabels'));
+          labelItems.push({
+            el: el, leader: leader, latlng: L.latLng(p.lat, p.lng), marker: marker,
+            r: role ? 8 : 6,
+            priority: isEnd ? 0 : (isStart ? 1 : 10 + (pts.length - idx)),  // newest time labels win ties
+            alwaysShow: !!role
+          });
+        });
+
+        var last = pts[pts.length - 1];
+        var item = L.DomUtil.create('div', 'legend-item', legendRoot);
+        item.innerHTML =
+          '<div class="legend-swatch" style="background:' + color + '"></div>' +
+          '<div><div class="legend-title">' + label + (flag.city ? ' — ' + flag.city : '') + '</div>' +
+          '<div class="legend-meta">Last seen: ' + formatShort(last.time) + '</div>' +
+          '<div class="legend-meta">' + (last.place || '') + '</div></div>';
+      });
+
+      if (window.MAP_UPDATED) {
+        var stamp = L.DomUtil.create('div', 'legend-meta', legendRoot);
+        stamp.style.marginTop = '6px';
+        stamp.textContent = 'Map updated ' + formatShort(window.MAP_UPDATED) + ' ET';
+      }
+
+      if (posts.length) {
+        var postKey = L.DomUtil.create('div', 'legend-meta', legendRoot);
+        postKey.style.marginTop = '8px';
+        postKey.innerHTML =
+          '<div class="legend-item" style="margin:0 0 2px"><div class="legend-swatch post-sons"></div><div>AMVETS post with a Sons squadron</div></div>' +
+          '<div class="legend-item" style="margin:0"><div class="legend-swatch post-nons"></div><div>AMVETS post (destination only)</div></div>';
+      }
+
+      var dock = document.getElementById('legend-dock');
+      dock.appendChild(legendRoot);
+      L.DomEvent.disableClickPropagation(legendRoot);
+      L.DomEvent.disableScrollPropagation(legendRoot);
+
+      // Auto-refresh: if the page reloaded itself while someone had panned or
+      // zoomed, put the map back where they had it (one time only).
+      var keptView = null;
+      try { keptView = JSON.parse(sessionStorage.getItem('ctfKeptView') || 'null'); sessionStorage.removeItem('ctfKeptView'); } catch (e) {}
+      if (keptView && isFinite(keptView.lat) && isFinite(keptView.lng) && isFinite(keptView.z)) {
+        map.setView([keptView.lat, keptView.lng], keptView.z);
+      } else if (allLatLngs.length === 1) {
+        map.setView(allLatLngs[0], 13);
+      } else if (allLatLngs.length > 1) {
+        var narrow = map.getSize().x < 640;
+        map.fitBounds(L.latLngBounds(allLatLngs), {
+          paddingTopLeft: narrow ? L.point(28, 36) : L.point(50, 50),
+          paddingBottomRight: narrow ? L.point(28, 36) : L.point(100, 70),
+          maxZoom: 14
+        });
+      }
+
+      function relayout() {
+        arrowGroups.forEach(function (g) { placeArrows(map, g); });
+        layoutLabels(map);
+      }
+      map.on('zoomstart', function () { map.getContainer().classList.add('ctf-zooming'); });
+      map.on('zoomend', function () { map.getContainer().classList.remove('ctf-zooming'); });
+      map.on('zoomend moveend resize', relayout);
+      window.addEventListener('orientationchange', function () { setTimeout(relayout, 300); });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+      relayout();
+
+      setTimeout(function () {
+        map.on('dragstart zoomstart', function () { window.ctfUserMoved = true; });
+      }, 0);
+      if (keptView) window.ctfUserMoved = true;
+
+      window.mapReady = true;
+      window.ctfMap = map;
+      window.ctfRelayout = relayout;
+    })();
+  </script>
+  <script>
+    // ------------------------------------------------------------------
+    // OPTIONAL AUTO-REFRESH (off unless turned on)
+    // Turn on by setting window.AUTO_REFRESH_MINUTES in flags.js (e.g. 5),
+    // or for a quick test add ?refresh=2 to the page address.
+    // Only runs when the page is served over http(s), e.g. GitHub Pages.
+    // From disk (file://) it does nothing, so the offline copy is unchanged.
+    // Every N minutes it re-loads flags.js in the background; if the points
+    // changed, the page reloads itself (keeping the viewer's pan/zoom).
+    // ------------------------------------------------------------------
+    (function () {
+      if (!/^https?:$/.test(location.protocol)) return;
+      var q = /[?&]refresh=(\d+(?:\.\d+)?)/.exec(location.search);
+      var mins = q ? parseFloat(q[1]) : Number(window.AUTO_REFRESH_MINUTES || 0);
+      if (!(mins > 0)) return;
+      mins = Math.max(mins, 1);
+
+      function snapshot() {
+        return JSON.stringify([window.FLAGS || [], !!window.SHOW_SAMPLE_BANNER]);
+      }
+      var current = snapshot();
+      var busy = false;
+
+      var note = document.getElementById('last-updated');
+      if (note) note.textContent += ' \u00b7 refreshes every ' + mins + ' min';
+
+      function check() {
+        if (busy || document.hidden) return;
+        busy = true;
+        var keepFlags = window.FLAGS, keepBanner = window.SHOW_SAMPLE_BANNER, keepMins = window.AUTO_REFRESH_MINUTES;
+        var s = document.createElement('script');
+        s.src = 'flags.js?t=' + Date.now();
+        function restore() {
+          window.FLAGS = keepFlags; window.SHOW_SAMPLE_BANNER = keepBanner; window.AUTO_REFRESH_MINUTES = keepMins;
+        }
+        s.onload = function () {
+          var next = snapshot();
+          s.parentNode && s.parentNode.removeChild(s);
+          busy = false;
+          if (!Array.isArray(window.FLAGS)) { restore(); return; }  // bad file: keep showing old points
+          if (next !== current) {
+            var m = window.ctfMap;
+            if (m && window.ctfUserMoved) {
+              try {
+                var c = m.getCenter();
+                sessionStorage.setItem('ctfKeptView', JSON.stringify({ lat: c.lat, lng: c.lng, z: m.getZoom() }));
+              } catch (e) {}
+            }
+            location.reload();
+          } else {
+            restore();
+          }
+        };
+        s.onerror = function () {  // offline or file missing: try again next time
+          s.parentNode && s.parentNode.removeChild(s);
+          busy = false;
+          restore();
+        };
+        document.head.appendChild(s);
+      }
+
+      setInterval(check, mins * 60000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) check(); });
+      window.ctfCheckNow = check;  // handy for testing
+    })();
+  </script>
+</body>
+</html>
