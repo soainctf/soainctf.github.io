@@ -5,7 +5,7 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = '2026-12-05T19:22:58-05:00';  // shown as 'Map updated ... ET'
+window.MAP_UPDATED = '2026-12-06T12:58:45-05:00';  // shown as 'Map updated ... ET'
 window.AUTO_REFRESH_MINUTES = 15;
 
 window.FLAGS = [
@@ -47,16 +47,16 @@ window.FLAGS = [
     "color": "#0b3d91",
     "points": [
       {
-        "lat": 39.92687,
-        "lng": -86.06793,
-        "time": "2026-12-05T13:58:39-05:00",
-        "place": "In transit (Indianapolis)"
-      },
-      {
         "lat": 39.256791,
         "lng": -84.820053,
         "time": "2026-12-05T19:22:58-05:00",
         "place": "AMVETS Post 13, West Harrison"
+      },
+      {
+        "lat": 40.0206,
+        "lng": -85.19374,
+        "time": "2026-12-06T12:26:45-05:00",
+        "place": "In transit (Losantville)"
       }
     ]
   }
