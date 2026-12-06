@@ -5,7 +5,7 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = '2026-12-06T12:58:45-05:00';  // shown as 'Map updated ... ET'
+window.MAP_UPDATED = '2026-12-06T13:58:45-05:00';  // shown as 'Map updated ... ET'
 window.AUTO_REFRESH_MINUTES = 15;
 
 window.FLAGS = [
@@ -57,6 +57,12 @@ window.FLAGS = [
         "lng": -85.19374,
         "time": "2026-12-06T12:26:45-05:00",
         "place": "In transit (Losantville)"
+      },
+      {
+        "lat": 40.90191,
+        "lng": -85.47135,
+        "time": "2026-12-06T13:45:45-05:00",
+        "place": "In transit (Huntington)"
       }
     ]
   }
