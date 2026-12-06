@@ -6,7 +6,7 @@
 
 window.SHOW_SAMPLE_BANNER = false;
 window.MAP_UPDATED = '2026-12-06T16:34:36-05:00';  // last position change
-window.MAP_CHECKED = '2026-12-06T16:34:36-05:00';  // last check-in (heartbeat)
+window.MAP_CHECKED = '2026-12-06T17:00:43-05:00';  // last check-in (heartbeat)
 window.AUTO_REFRESH_MINUTES = 15;
 
 window.FLAGS = [
