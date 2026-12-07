@@ -5,12 +5,12 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-06T17:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-06T19:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-06T17:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Department flag moved to In transit (Fishers)";
+window.MAP_UPDATED = "2026-12-06T20:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-06T20:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-06T20:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Department flag moved to In transit (Indianapolis)";
 window.MAP_CHANGE_SUMMARY = [
-  "Department flag moved from In transit (Indianapolis) to In transit (Fishers), about 11 miles"
+  "Department flag moved from In transit (Fishers) to In transit (Indianapolis), about 15 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -112,6 +112,12 @@ window.FLAGS = [
         "lng": -86.00537,
         "time": "2026-12-06T16:26:36-05:00",
         "place": "In transit (Fishers)"
+      },
+      {
+        "lat": 39.84927,
+        "lng": -86.25971,
+        "time": "2026-12-06T19:56:40-05:00",
+        "place": "In transit (Indianapolis)"
       }
     ]
   }
