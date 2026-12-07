@@ -5,12 +5,12 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-07T09:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-07T12:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-07T09:00:00-05:00";  // last real change (nearest hour)
+window.MAP_UPDATED = "2026-12-07T13:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-07T13:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-07T13:00:00-05:00";  // last real change (nearest hour)
 window.MAP_CHANGE_REASON = "Department flag moved to In transit (Plainfield)";
 window.MAP_CHANGE_SUMMARY = [
-  "Department flag moved from In transit (Indianapolis) to In transit (Plainfield), about 12 miles"
+  "Department flag moved to In transit (Plainfield), about 3 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -123,6 +123,12 @@ window.FLAGS = [
         "lat": 39.68567,
         "lng": -86.34154,
         "time": "2026-12-07T08:51:40-05:00",
+        "place": "In transit (Plainfield)"
+      },
+      {
+        "lat": 39.70804,
+        "lng": -86.38586,
+        "time": "2026-12-07T13:00:44-05:00",
         "place": "In transit (Plainfield)"
       }
     ]
