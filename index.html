@@ -4,18 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Capture the Flag — Sons of AMVETS Indiana</title>
-  <meta name="description" content="Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.">
+  <meta name="description" content="Squadron flags are on the move from Post to Post across Indiana. Follow each flag from where it started to where it is now.">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Capture the Flag — Sons of AMVETS Indiana">
-  <meta property="og:description" content="Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.">
+  <meta property="og:description" content="Squadron flags are on the move from Post to Post across Indiana. Follow each flag from where it started to where it is now.">
   <meta property="og:url" content="https://soainctf.github.io/">
   <meta property="og:image" content="https://soainctf.github.io/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Capture the Flag — Sons of AMVETS Indiana">
-  <meta name="twitter:description" content="Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.">
+  <meta name="twitter:description" content="Squadron flags are on the move from Post to Post across Indiana. Follow each flag from where it started to where it is now.">
   <meta name="twitter:image" content="https://soainctf.github.io/og-image.png">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="favicon.png">
@@ -530,13 +530,13 @@
         </div>
         <p class="updated" id="last-updated">Map updated —</p>
       </div>
-      <p class="tagline">Squadron flags are on the move from post to post across Indiana. Follow each flag from where it started to where it is now.</p>
+      <p class="tagline">Squadron flags are on the move from Post to Post across Indiana. Follow each flag from where it started to where it is now.</p>
       <ul class="header-key" aria-label="Map legend">
         <li><span class="key-icon flag-start" aria-hidden="true"></span> Start</li>
         <li><span class="key-icon flag-now" aria-hidden="true"></span> Current spot</li>
         <li><span class="key-icon route" aria-hidden="true"></span> Route</li>
-        <li><span class="key-icon post-sons" aria-hidden="true"></span> Post with Sons squadron</li>
-        <li><span class="key-icon post-other" aria-hidden="true"></span> Other AMVETS post</li>
+        <li><span class="key-icon post-sons" aria-hidden="true"></span> Post with Sons Squadron</li>
+        <li><span class="key-icon post-other" aria-hidden="true"></span> Other AMVETS Post</li>
         <li><span class="key-icon" aria-hidden="true" style="background:#c9a227;border-radius:50%;width:10px;height:10px;display:inline-block;box-shadow:0 0 0 2px #fff,0 0 0 3px #8a6d12;"></span> Department flag</li>
       </ul>
     </div>
@@ -1027,7 +1027,7 @@
           keyboard: true
         }).addTo(map);
         var where = p.address || ((p.town || '') + (p.town ? ', IN' : ''));
-        var kind = sons ? 'Sons squadron home post / destination' : 'AMVETS post (no Sons squadron) — flag destination';
+        var kind = sons ? 'Sons Squadron home Post / destination' : 'AMVETS Post (no Sons Squadron) — flag destination';
         marker.bindPopup(
           '<div class="popup-card"><strong>' + (p.name || ('Post ' + p.post)) + '</strong>' +
           (p.town ? ' — ' + p.town : '') +
@@ -1166,16 +1166,16 @@
 
       var ex = L.DomUtil.create('div', 'legend-example', legendRoot);
       ex.innerHTML = 'Label style (example, not a live flag): ' +
-        '<span class="chip">26 moving Pendleton</span> = moving · <span class="chip">26 at 12 Muncie</span> = at another post · ' +
-        '<span class="chip">26 at 26 Pendleton</span> = at home post. ' +
+        '<span class="chip">26 moving Pendleton</span> = moving · <span class="chip">26 at 12 Muncie</span> = at another Post · ' +
+        '<span class="chip">26 at 26 Pendleton</span> = at home Post. ' +
         '12 and 61 share one chip at Post 12, Muncie.';
 
       if (posts.length) {
         var postKey = L.DomUtil.create('div', 'legend-meta', legendRoot);
         postKey.style.marginTop = '8px';
         postKey.innerHTML =
-          '<div class="legend-item" style="margin:0 0 2px"><div class="legend-swatch post-sons"></div><div>AMVETS post with a Sons squadron</div></div>' +
-          '<div class="legend-item" style="margin:0"><div class="legend-swatch post-nons"></div><div>AMVETS post (destination only)</div></div>';
+          '<div class="legend-item" style="margin:0 0 2px"><div class="legend-swatch post-sons"></div><div>AMVETS Post with a Sons Squadron</div></div>' +
+          '<div class="legend-item" style="margin:0"><div class="legend-swatch post-nons"></div><div>AMVETS Post (destination only)</div></div>';
       }
 
       var dock = document.getElementById('legend-dock');
