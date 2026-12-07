@@ -6,7 +6,7 @@
 
 window.SHOW_SAMPLE_BANNER = false;
 window.MAP_UPDATED = "2026-12-07T14:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-07T16:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHECKED = "2026-12-07T17:00:00-05:00";  // last check-in (nearest hour)
 window.MAP_CHANGED = "2026-12-07T14:00:00-05:00";  // last real change (nearest hour)
 window.MAP_CHANGE_REASON = "Department flag moved to In transit (Plainfield)";
 window.MAP_CHANGE_SUMMARY = [
