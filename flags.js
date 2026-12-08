@@ -5,12 +5,12 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-08T00:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-08T08:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-08T00:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Department flag moved to In transit (Martinsville)";
+window.MAP_UPDATED = "2026-12-08T09:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-08T09:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-08T09:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Department flag moved to In transit (Plainfield)";
 window.MAP_CHANGE_SUMMARY = [
-  "Department flag moved from In transit (Monrovia) to In transit (Martinsville), about 11 miles"
+  "Department flag moved from In transit (Martinsville) to In transit (Plainfield), about 18 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -178,6 +178,12 @@ window.FLAGS = [
         "lng": -86.42833,
         "time": "2026-12-07T23:52:52-05:00",
         "place": "In transit (Martinsville)"
+      },
+      {
+        "lat": 39.68567,
+        "lng": -86.34154,
+        "time": "2026-12-08T08:36:41-05:00",
+        "place": "In transit (Plainfield)"
       }
     ]
   }
