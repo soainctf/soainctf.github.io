@@ -5,12 +5,12 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-07T22:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-07T22:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-07T22:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Department flag moved to In transit (Indianapolis)";
+window.MAP_UPDATED = "2026-12-07T23:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-07T23:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-07T23:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Department flag moved to In transit (Monrovia)";
 window.MAP_CHANGE_SUMMARY = [
-  "Department flag moved to In transit (Indianapolis), about 3 miles"
+  "Department flag moved from In transit (Indianapolis) to In transit (Monrovia), about 19 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -166,6 +166,12 @@ window.FLAGS = [
         "lng": -86.27762,
         "time": "2026-12-07T21:47:41-05:00",
         "place": "In transit (Indianapolis)"
+      },
+      {
+        "lat": 39.57514,
+        "lng": -86.47992,
+        "time": "2026-12-07T22:56:42-05:00",
+        "place": "In transit (Monrovia)"
       }
     ]
   }
