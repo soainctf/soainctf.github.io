@@ -5,13 +5,12 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-08T17:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-08T17:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-08T17:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Squadron 12 flag returned to AMVETS Post 12, Muncie; Squadron 61 flag moved to AMVETS Post 12, Muncie";
+window.MAP_UPDATED = "2026-12-08T18:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-08T18:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-08T18:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Department flag moved to In transit (Brownsburg)";
 window.MAP_CHANGE_SUMMARY = [
-  "Squadron 12 flag returned from In transit to AMVETS Post 12, Muncie, about 50 miles",
-  "Squadron 61 flag moved from In transit to AMVETS Post 12, Muncie, about 50 miles"
+  "Department flag moved from In transit (Plainfield) to In transit (Brownsburg), about 9 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -203,6 +202,12 @@ window.FLAGS = [
         "lng": -86.34154,
         "time": "2026-12-08T13:54:41-05:00",
         "place": "In transit (Plainfield)"
+      },
+      {
+        "lat": 39.8069,
+        "lng": -86.39089,
+        "time": "2026-12-08T17:59:41-05:00",
+        "place": "In transit (Brownsburg)"
       }
     ]
   }
