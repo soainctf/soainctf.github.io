@@ -705,7 +705,9 @@
         var town = townFromPlace(p.place, flag.city);
         var moving = isMovingPlace(p.place);
         if (isDept(flag)) {
-          return moving ? 'DEPT moving' : ('DEPT at ' + town);
+          if (moving) return 'DEPT moving';
+          var dpost = /Post\s+(\d+)/i.exec(p.place || '');
+          return dpost ? ('DEPT at ' + dpost[1] + ' ' + town) : ('DEPT at ' + town);
         }
         var num = String(flag.squadron);
         if (moving) return num + ' moving ' + town;
