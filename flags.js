@@ -5,12 +5,12 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-08T19:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-12T09:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-08T19:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Department flag moved to In transit (Indianapolis)";
+window.MAP_UPDATED = "2026-12-12T10:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-12T10:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-12T10:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Department flag moved to AMVETS Post 12, Muncie";
 window.MAP_CHANGE_SUMMARY = [
-  "Department flag moved from In transit (Brownsburg) to In transit (Indianapolis), about 6 miles"
+  "Department flag moved from In transit (Indianapolis) to AMVETS Post 12, Muncie, about 56 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -214,6 +214,12 @@ window.FLAGS = [
         "lng": -86.2785,
         "time": "2026-12-08T18:52:41-05:00",
         "place": "In transit (Indianapolis)"
+      },
+      {
+        "lat": 40.258645,
+        "lng": -85.368538,
+        "time": "2026-12-12T09:47:09-05:00",
+        "place": "AMVETS Post 12, Muncie"
       }
     ]
   }
