@@ -5,14 +5,12 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-12T16:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-12T16:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-12T16:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Squadron 61 flag returned to AMVETS Post 61, Rockville; Squadron 99 flag moved to In transit (Muncie); Department flag returned to AMVETS Post 61, Rockville";
+window.MAP_UPDATED = "2026-12-12T19:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-12T19:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-12T19:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Squadron 99 flag moved to AMVETS Post 12, Muncie";
 window.MAP_CHANGE_SUMMARY = [
-  "Squadron 61 flag returned from AMVETS Post 12, Muncie to AMVETS Post 61, Rockville, about 104 miles",
-  "Squadron 99 flag moved from AMVETS Post 2919, South Whitley to In transit (Muncie), about 63 miles",
-  "Department flag returned from AMVETS Post 12, Muncie to AMVETS Post 61, Rockville, about 104 miles"
+  "Squadron 99 flag moved from In transit (Muncie) to AMVETS Post 12, Muncie, about 5 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -61,10 +59,10 @@ window.FLAGS = [
         "place": "AMVETS Post 2919, South Whitley"
       },
       {
-        "lat": 40.19221,
-        "lng": -85.33615,
-        "time": "2026-12-12T16:00:42-05:00",
-        "place": "In transit (Muncie)"
+        "lat": 40.258645,
+        "lng": -85.368538,
+        "time": "2026-12-12T18:54:42-05:00",
+        "place": "AMVETS Post 12, Muncie"
       }
     ]
   },
