@@ -5,12 +5,13 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-12T20:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-13T11:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-12T20:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Squadron 12 flag moved to AMVETS Post 23, Hartford City";
+window.MAP_UPDATED = "2026-12-13T12:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-13T12:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-13T12:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Squadron 61 flag and Department flag moved";
 window.MAP_CHANGE_SUMMARY = [
-  "Squadron 12 flag moved from AMVETS Post 12, Muncie to AMVETS Post 23, Hartford City, about 13 miles"
+  "Squadron 61 flag moved from AMVETS Post 61, Rockville to In transit (Sullivan), about 47 miles",
+  "Department flag moved from AMVETS Post 61, Rockville to In transit (Shelburn), about 41 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -40,16 +41,16 @@ window.FLAGS = [
     "color": "#b3282d",
     "points": [
       {
-        "lat": 40.258645,
-        "lng": -85.368538,
-        "time": "2026-12-08T16:51:41-05:00",
-        "place": "AMVETS Post 12, Muncie"
-      },
-      {
         "lat": 39.7628,
         "lng": -87.219253,
         "time": "2026-12-12T15:29:42-05:00",
         "place": "AMVETS Post 61, Rockville"
+      },
+      {
+        "lat": 39.10187,
+        "lng": -87.42536,
+        "time": "2026-12-13T11:47:43-05:00",
+        "place": "In transit (Sullivan)"
       }
     ]
   },
@@ -78,16 +79,16 @@ window.FLAGS = [
     "color": "#7b1fa2",
     "points": [
       {
-        "lat": 40.258645,
-        "lng": -85.368538,
-        "time": "2026-12-12T09:47:09-05:00",
-        "place": "AMVETS Post 12, Muncie"
-      },
-      {
         "lat": 39.7628,
         "lng": -87.219253,
         "time": "2026-12-12T15:57:42-05:00",
         "place": "AMVETS Post 61, Rockville"
+      },
+      {
+        "lat": 39.18498,
+        "lng": -87.39993,
+        "time": "2026-12-13T11:41:43-05:00",
+        "place": "In transit (Shelburn)"
       }
     ]
   }
