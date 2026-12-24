@@ -5,12 +5,13 @@
  */
 
 window.SHOW_SAMPLE_BANNER = false;
-window.MAP_UPDATED = "2026-12-17T05:00:00-05:00";  // last real change (hour), for older pages
-window.MAP_CHECKED = "2026-12-21T16:00:00-05:00";  // last check-in (nearest hour)
-window.MAP_CHANGED = "2026-12-17T05:00:00-05:00";  // last real change (nearest hour)
-window.MAP_CHANGE_REASON = "Squadron 61 flag moved to In transit";
+window.MAP_UPDATED = "2026-12-13T14:00:00-05:00";  // last real change (hour), for older pages
+window.MAP_CHECKED = "2026-12-23T21:00:00-05:00";  // last check-in (nearest hour)
+window.MAP_CHANGED = "2026-12-13T14:00:00-05:00";  // last real change (nearest hour)
+window.MAP_CHANGE_REASON = "Squadron 61 flag and Department flag moved";
 window.MAP_CHANGE_SUMMARY = [
-  "Squadron 61 flag moved from AMVETS Post 84, Evansville to In transit, about 210 miles"
+  "Squadron 61 flag moved from In transit (Evansville) to AMVETS Post 84, Evansville, about 2 miles",
+  "Department flag moved from In transit (Evansville) to AMVETS Post 84, Evansville, about 4 miles"
 ];
 window.AUTO_REFRESH_MINUTES = 15;
 
@@ -40,16 +41,16 @@ window.FLAGS = [
     "color": "#b3282d",
     "points": [
       {
+        "lat": 39.7628,
+        "lng": -87.219253,
+        "time": "2026-12-12T15:29:42-05:00",
+        "place": "AMVETS Post 61, Rockville"
+      },
+      {
         "lat": 37.963056,
         "lng": -87.610311,
         "time": "2026-12-13T13:46:42-05:00",
         "place": "AMVETS Post 84, Evansville"
-      },
-      {
-        "lat": 40.75495,
-        "lng": -86.07046,
-        "time": "2026-12-17T05:00:42-05:00",
-        "place": "In transit"
       }
     ]
   },
